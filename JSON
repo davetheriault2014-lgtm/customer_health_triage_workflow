@@ -210,7 +210,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://eomx8tvj5i76a4a.m.pipedream.net",
+        "url": "https://pipedream.net",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{\n  (() => {\n    const parsed = typeof $json.output === \"object\" && $json.output !== null ? $json.output : {};\n    const steps = Array.isArray(parsed.next_steps) ? parsed.next_steps.map(s => \"• \" + s).join(\"\\n\") : (parsed.next_steps || \"N/A\");\n    const hs = $('Get many contacts').item.json;\n    const contactId = hs.id || hs.vid || hs.properties?.hs_object_id?.value || \"N/A\";\n    const first = hs.properties?.firstname?.value ?? hs.firstname ?? \"\";\n    const last = hs.properties?.lastname?.value ?? hs.lastname ?? \"N/A\";\n    const product = hs.properties?.product?.value ?? hs.properties?.product ?? hs.product?.value ?? hs.product ?? \"N/A\";\n    const arr = hs.properties?.baseline_arr____?.value ?? hs.properties?.baseline_arr____ ?? hs.baseline_arr____?.value ?? hs.baseline_arr____ ?? \"N/A\";\n    const mau = hs.properties?.mau____utilization_?.value ?? hs.mau____utilization_?.value ?? \"N/A\";\n\n    return JSON.stringify({\n      text: `⚠️ *Watch List Alert*\\n*Customer:* ${first} ${last} (ID: ${contactId})\\n*Product:* ${product}\\n*Baseline ARR:* $${arr}\\n*MAU Utilization:* ${mau}\\n*Status:* ${parsed.risk_tier || \"watch\"}\\n*Recommended Actions:*\\n${steps}`\n    });\n  })()\n}}",
