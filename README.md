@@ -1,2 +1,4 @@
 # customer_health_triage_workflow
 Automated 500-record Customer Health &amp; Triage pipeline using n8n, Generative AI (LLM inference), HubSpot API, Slack, and Pipedream. Filters active telemetry, loops through rate-limited batches, scores churn risk with tailored CSM playbooks, triggers real-time alerts, and writes risk tiers back to HubSpot.
+Automated Customer Health & Triage Pipeline (500-Record Batch Processor)
+An end-to-end Customer Success operations workflow built in n8n that ingests 500+ customer records from HubSpot, filters incomplete telemetry, and processes accounts through a rate-limited Loop Over / Wait batch architecture. Using Generative AI (LLM inference) paired with deterministic conditional routing, the pipeline classifies each account (Churn, Watch, or Healthy), generates tailored CSM next steps, dispatches real-time alerts to Slack and Pipedream, and dynamically PATCHes custom Risk Tier properties back into HubSpot.
