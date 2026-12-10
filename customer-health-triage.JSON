@@ -3,12 +3,12 @@
   "nodes": [
     {
       "parameters": {
-        "promptType": "=define",
-        "text": "==Analyze this customer account and return a JSON object with `risk_tier` (\"churn_risk\", \"watch\", or \"healthy\") and `next_steps` (1-2 actionable CSM steps):\n\nCustomer Name: {{ $json.properties.firstname?.value }} {{ $json.properties.lastname?.value }}\nUnique ID: {{ $json.properties.unique_id?.value }}\nSegment: {{ $json.properties.segment?.value }}\nMAU Utilization: {{ $json.properties.mau____utilization_?.value }}\nHealth Score (1-10): {{ $json.properties.health_score__1_10_?.value }}\nRenewal Date: {{ $json.properties.renewal_date?.value }}\n\n\n",
+        "promptType": "define",
+        "text": "=Analyze this customer account and return a JSON object with `risk_tier` (\"churn_risk\", \"watch\", or \"healthy\") and `next_steps` (1-2 actionable CSM steps):\n\nCustomer Name: {{ $json.properties.firstname?.value }} {{ $json.properties.lastname?.value }}\nUnique ID: {{ $json.properties.unique_id?.value }}\nSegment: {{ $json.properties.segment?.value }}\nMAU Utilization: {{ $json.properties.mau____utilization_?.value }}\nHealth Score (1-10): {{ $json.properties.health_score__1_10_?.value }}\nRenewal Date: {{ $json.properties.renewal_date?.value }}\n",
         "messages": {
           "messageValues": [
             {
-              "message": "=Classify the customer's `risk_tier` strictly using these MAU Utilization rules: - If MAU Utilization is less than 30% (< 30%): \"churn_risk\" - If MAU Utilization is between 30% and 69% (30% - 69%): \"watch\" - If MAU Utilization is 70% or higher (>= 70%): \"healthy\" - If MAU Utilization is missing or N/A: \"unknown\"  Return ONLY valid JSON with `risk_tier` and `next_steps` (an array of 2 concise CSM actions). Do not wrap the response in markdown code blocks or backticks. Output raw JSON only."
+              "message": "Classify the customer's `risk_tier` strictly using these MAU Utilization rules: - If MAU Utilization is less than 30% (< 30%): \"churn_risk\" - If MAU Utilization is between 30% and 69% (30% - 69%): \"watch\" - If MAU Utilization is 70% or higher (>= 70%): \"healthy\" - If MAU Utilization is missing or N/A: \"unknown\"  Return ONLY valid JSON with `risk_tier` and `next_steps` (an array of 2 concise CSM actions). Do not wrap the response in markdown code blocks or backticks. Output raw JSON only."
             }
           ]
         },
@@ -144,7 +144,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://hooks.slack.com/services/,
+        "url": "https://slack.com",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{\n  (() => {\n    const parsed = typeof $json.output === \"object\" && $json.output !== null ? $json.output : {};\n    const steps = Array.isArray(parsed.next_steps) ? parsed.next_steps.map(s => \"• \" + s).join(\"\\n\") : (parsed.next_steps || \"N/A\");\n    const hs = $('Get many contacts').item.json;\n    const contactId = hs.id || hs.vid || hs.properties?.hs_object_id?.value || \"N/A\";\n    const first = hs.properties?.firstname?.value ?? hs.firstname ?? \"\";\n    const last = hs.properties?.lastname?.value ?? hs.lastname ?? \"N/A\";\n    const product = hs.properties?.product?.value ?? hs.properties?.product ?? hs.product?.value ?? hs.product ?? \"N/A\";\n    const arr = hs.properties?.baseline_arr____?.value ?? hs.properties?.baseline_arr____ ?? hs.baseline_arr____?.value ?? hs.baseline_arr____ ?? \"N/A\";\n    const mau = hs.properties?.mau____utilization_?.value ?? hs.mau____utilization_?.value ?? \"N/A\";\n\n    return JSON.stringify({\n      text: `🚨 *Churn Risk Alert*\\n*Customer:* ${first} ${last} (ID: ${contactId})\\n*Product:* ${product}\\n*Baseline ARR:* $${arr}\\n*MAU Utilization:* ${mau}\\n*Status:* ${parsed.risk_tier || \"churn_risk\"}\\n*Recommended Actions:*\\n${steps}`\n    });\n  })()\n}}",
@@ -210,7 +210,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://pipedream.net",
+        "url": "https://YOUR_ENDPOINT_ID.m.pipedream.net",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{\n  (() => {\n    const parsed = typeof $json.output === \"object\" && $json.output !== null ? $json.output : {};\n    const steps = Array.isArray(parsed.next_steps) ? parsed.next_steps.map(s => \"• \" + s).join(\"\\n\") : (parsed.next_steps || \"N/A\");\n    const hs = $('Get many contacts').item.json;\n    const contactId = hs.id || hs.vid || hs.properties?.hs_object_id?.value || \"N/A\";\n    const first = hs.properties?.firstname?.value ?? hs.firstname ?? \"\";\n    const last = hs.properties?.lastname?.value ?? hs.lastname ?? \"N/A\";\n    const product = hs.properties?.product?.value ?? hs.properties?.product ?? hs.product?.value ?? hs.product ?? \"N/A\";\n    const arr = hs.properties?.baseline_arr____?.value ?? hs.properties?.baseline_arr____ ?? hs.baseline_arr____?.value ?? hs.baseline_arr____ ?? \"N/A\";\n    const mau = hs.properties?.mau____utilization_?.value ?? hs.mau____utilization_?.value ?? \"N/A\";\n\n    return JSON.stringify({\n      text: `⚠️ *Watch List Alert*\\n*Customer:* ${first} ${last} (ID: ${contactId})\\n*Product:* ${product}\\n*Baseline ARR:* $${arr}\\n*MAU Utilization:* ${mau}\\n*Status:* ${parsed.risk_tier || \"watch\"}\\n*Recommended Actions:*\\n${steps}`\n    });\n  })()\n}}",
@@ -237,390 +237,391 @@
           },
           "conditions": [
             {
-              "id": "692d089a-f7a7-46a0-9f34-24a45236064d",
-              "leftValue": "={{ $json.properties.mau____utilization_.value }}",
-              "rightValue": "=",
-              "operator": {
-                "type": "string",
-                "operation": "notEmpty",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "looseTypeValidation": true,
-        "options": {
-          "ignoreCase": "={{ true }}"
-        }
-      },
-      "type": "n8n-nodes-base.filter",
-      "typeVersion": 2.3,
-      "position": [
-        -832,
-        -416
-      ],
-      "id": "17e28633-de08-40a8-bb19-48540c1225ae",
-      "name": "Filter"
-    },
-    {
-      "parameters": {
-        "method": "PATCH",
-        "url": "=https://api-na2.hubapi.com/crm/v3/objects/contacts/{{ $('Get many contacts').item.json.id || $('Get many contacts').item.json.vid || $('Get many contacts').item.json.properties?.hs_object_id?.value }}",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "hubspotAppToken",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Content-Type",
-              "value": "application/JSON"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  properties: {\n    risk_tier: ($('Switch').item.json.output.risk_tier || '').toLowerCase().includes('churn')\n      ? 'churn'\n      : (($('Switch').item.json.output.risk_tier || '').toLowerCase().includes('watch') ? 'watch' : 'healthy')\n  }\n}) }}",
-        "options": {
-          "response": {
-            "response": {
-              "fullResponse": true
-            }
-          }
-        }
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.4,
-      "position": [
-        496,
-        -48
-      ],
-      "id": "ed526bd7-e120-4d2f-a2b4-8974cb7de89a",
-      "name": "HTTP Request2",
-      "alwaysOutputData": false,
-      "credentials": {
-        "hubspotAppToken": {
-          "id": "jyoUEcmq4gBKW8Jb",
-          "name": "HubSpot account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "batchSize": 10,
-        "options": {
-          "reset": false
-        }
-      },
-      "type": "n8n-nodes-base.splitInBatches",
-      "typeVersion": 3,
-      "position": [
-        -432,
-        -400
-      ],
-      "id": "66e109ab-68cc-4a2a-8059-a882eb05d222",
-      "name": "Loop Over Items"
-    },
-    {
-      "parameters": {
-        "content": "## 2. BATCH LOOP & RATE LIMITING\n* **Loop Over Items:** Splits incoming HubSpot records into manageable batches for sequential processing.\n* **Wait Node:** Pauses execution between batches to respect API rate limits (HubSpot & Slack) and prevent timeouts.",
-        "height": 224,
-        "width": 304,
-        "color": 6
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "position": [
-        -400,
-        -672
-      ],
-      "typeVersion": 1,
-      "id": "272abde1-10f8-47d4-8f80-71c7b0334c3b",
-      "name": "Sticky Note"
-    },
-    {
-      "parameters": {
-        "content": "## 4. MULTI-CHANNEL ACTIONS & CRM SYNC\n* **Slack:** Sends real-time, tier-specific alerts to the Customer Success channel.\n* **Pipedream:** Triggers downstream webhook workflows for automated next steps and reporting.\n* **HubSpot:** Writes back updated status, `churn_risk`, and activity logs to keep the CRM as the single source of truth.",
-        "height": 224,
-        "width": 496,
-        "color": 4
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "position": [
-        272,
-        -672
-      ],
-      "typeVersion": 1,
-      "id": "de482823-1f07-4c8f-9650-a57d6f8f712f",
-      "name": "Sticky Note1"
-    },
-    {
-      "parameters": {
-        "content": "## 3. DETERMINISTIC TIER ROUTING\n* **Switch Node:** Evaluates each contact's `MAU Percent` against Customer Success thresholds.\n* **Paths:** Routes accounts into distinct branches (e.g., High/Expansion, Healthy, At-Risk/Low Utilization) to trigger tailored actions.",
-        "height": 224,
-        "width": 288,
-        "color": 2
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "position": [
-        -32,
-        -672
-      ],
-      "typeVersion": 1,
-      "id": "afe6ad1f-30ab-4fe4-aee3-d7e093520ee9",
-      "name": "Sticky Note2"
-    },
-    {
-      "parameters": {
-        "content": "## 1. SCHEDULE & DATA INGESTION\n* **Trigger:** Runs on schedule (9:00 AM – 6:00 PM PST) to check active customer accounts.\n* **Fetch:** Pulls contact records and `MAU Utilization` properties from HubSpot.\n* **Filter:** Excludes records missing MAU data or already processed to prevent duplicate runs.",
-        "height": 208,
-        "width": 480,
-        "color": 5
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "position": [
-        -976,
-        -672
-      ],
-      "typeVersion": 1,
-      "id": "80240749-c3f1-41ba-b91e-fbece5828e9d",
-      "name": "Sticky Note3"
-    },
-    {
-      "parameters": {
-        "jsCode": "const loopItems = $('Loop Over Items').all();\n\nreturn $input.all().map((item, idx) => {\n  const raw = item.json.text || \"\";\n  const match = raw.match(/\\{[\\s\\S]*\\}/);\n  const parsed = match ? JSON.parse(match[0]) : { risk_tier: \"unknown\", next_steps: [] };\n  \n  const source = loopItems[idx]?.json || {};\n  const contactId = source.vid || source.id || source.properties?.hs_object_id?.value;\n\n  return {\n    json: {\n      ...source,\n      contactId: contactId,\n      output: parsed\n    }\n  };\n});"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        -192,
-        -208
-      ],
-      "id": "19f1a8d7-24e8-4d52-9460-8e4c35064994",
-      "name": "Code in JavaScript"
-    },
-    {
-      "parameters": {
-        "jsCode": "const items = $input.all();\nconst total = items.length;\n\n// Count breakdown by risk_tier\nconst breakdown = items.reduce((acc, item) => {\n  const tier = item.json.output?.risk_tier || 'unclassified';\n  acc[tier] = (acc[tier] || 0) + 1;\n  return acc;\n}, {});\n\nreturn [\n  {\n    json: {\n      total_processed: total,\n      expected_total: 904,\n      all_records_accounted_for: total === 904,\n      tier_breakdown: breakdown,\n      completed_at: new Date().toISOString()\n    }\n  }\n];"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        -176,
-        -416
-      ],
-      "id": "37976bdd-4002-497e-bc11-c994548db976",
-      "name": "Batch Run Audit"
-    },
-    {
-      "parameters": {
-        "amount": 30
-      },
-      "type": "n8n-nodes-base.wait",
-      "typeVersion": 1.1,
-      "position": [
-        752,
-        -96
-      ],
-      "id": "979930fe-5dde-4c99-898e-3771f76040de",
-      "name": "Wait",
-      "webhookId": "4cb0b066-3f2a-4cdd-871f-48d997308bd5"
-    },
-    {
-      "parameters": {
-        "maxItems": 500
-      },
-      "type": "n8n-nodes-base.limit",
-      "typeVersion": 1,
-      "position": [
-        -624,
-        -416
-      ],
-      "id": "df8e7106-bc1f-4058-b74f-33bfb423ef6b",
-      "name": "Limit1"
-    }
-  ],
-  "pinData": {},
-  "connections": {
-    "Groq Chat Model": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "Basic LLM Chain",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Basic LLM Chain": {
-      "main": [
-        [
-          {
-            "node": "Code in JavaScript",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Switch": {
-      "main": [
-        [
-          {
-            "node": "HTTP Request",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "HTTP Request1",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "HTTP Request2",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        []
-      ]
-    },
-    "Get many contacts": {
-      "main": [
-        [
-          {
-            "node": "Filter",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Filter": {
-      "main": [
-        [
-          {
-            "node": "Limit1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "HTTP Request2": {
-      "main": [
-        [
-          {
-            "node": "Wait",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Loop Over Items": {
-      "main": [
-        [
-          {
-            "node": "Batch Run Audit",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Basic LLM Chain",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Schedule Trigger": {
-      "main": [
-        [
-          {
-            "node": "Get many contacts",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Code in JavaScript": {
-      "main": [
-        [
-          {
-            "node": "Switch",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Wait": {
-      "main": [
-        [
-          {
-            "node": "Loop Over Items",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "HTTP Request1": {
-      "main": [
-        [
-          {
-            "node": "HTTP Request2",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "HTTP Request": {
-      "main": [
-        [
-          {
-            "node": "HTTP Request2",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Limit1": {
-      "main": [
-        [
-          {
-            "node": "Loop Over Items",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    }
-  },
-  "active": false,
-  "settings": {
-    "executionOrder": "v1",
-    "binaryMode": "separate",
-    "availableInMCP": false,
-    "timeSavedMode": "fixed",
-    "timezone": "America/Los_Angeles",
-    "callerPolicy": "workflowsFromSameOwner"
-  },
-  "versionId": "ec961f42-3248-4196-b533-a2a5e52c067c",
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "9cfa147331b3a283d9c76b041c9665db9dd9ec564231d168cbf5129ad7567fe3"
-  },
-  "id": "yiSPxSXDhr0gYBWR",
-  "tags": []
+Use code with caution.
+"id": "692d089a-f7a7-46a0-9f34-24a45236064d",
+"leftValue": "={{ $json.properties.mau____utilization_.value }}",
+"rightValue": "=",
+"operator": {
+"type": "string",
+"operation": "notEmpty",
+"singleValue": true
+}
+}
+],
+"combinator": "and"
+},
+"looseTypeValidation": true,
+"options": {
+"ignoreCase": "={{ true }}"
+}
+},
+"type": "n8n-nodes-base.filter",
+"typeVersion": 2.3,
+"position": [
+-832,
+-416
+],
+"id": "17e28633-de08-40a8-bb19-48540c1225ae",
+"name": "Filter"
+},
+{
+"parameters": {
+"method": "PATCH",
+"url": "=hubapi.com{{ $('Get many contacts').item.json.id || $('Get many contacts').item.json.vid || $('Get many contacts').item.json.properties?.hs_object_id?.value }}",
+"authentication": "predefinedCredentialType",
+"nodeCredentialType": "hubspotAppToken",
+"sendHeaders": true,
+"headerParameters": {
+"parameters": [
+{
+"name": "Content-Type",
+"value": "application/JSON"
+}
+]
+},
+"sendBody": true,
+"specifyBody": "json",
+"jsonBody": "={{ JSON.stringify({\n  properties: {\n    risk_tier: ($('Switch').item.json.output.risk_tier || '').toLowerCase().includes('churn')\n      ? 'churn'\n      : (($('Switch').item.json.output.risk_tier || '').toLowerCase().includes('watch') ? 'watch' : 'healthy')\n  }\n}) }}",
+"options": {
+"response": {
+"response": {
+"fullResponse": true
+}
+}
+}
+},
+"type": "n8n-nodes-base.httpRequest",
+"typeVersion": 4.4,
+"position": [
+496,
+-48
+],
+"id": "ed526bd7-e120-4d2f-a2b4-8974cb7de89a",
+"name": "HTTP Request2",
+"alwaysOutputData": false,
+"credentials": {
+"hubspotAppToken": {
+"id": "jyoUEcmq4gBKW8Jb",
+"name": "HubSpot account"
+}
+}
+},
+{
+"parameters": {
+"batchSize": 10,
+"options": {
+"reset": false
+}
+},
+"type": "n8n-nodes-base.splitInBatches",
+"typeVersion": 3,
+"position": [
+-432,
+-400
+],
+"id": "66e109ab-68cc-4a2a-8059-a882eb05d222",
+"name": "Loop Over Items"
+},
+{
+"parameters": {
+"content": "## 2. BATCH LOOP & RATE LIMITING\n* Loop Over Items: Splits incoming HubSpot records into manageable batches for sequential processing.\n* Wait Node: Pauses execution between batches to respect API rate limits (HubSpot & Slack) and prevent timeouts.",
+"height": 224,
+"width": 304,
+"color": 6
+},
+"type": "n8n-nodes-base.stickyNote",
+"position": [
+-400,
+-672
+],
+"typeVersion": 1,
+"id": "272abde1-10f8-47d4-8f80-71c7b0334c3b",
+"name": "Sticky Note"
+},
+{
+"parameters": {
+"content": "## 4. MULTI-CHANNEL ACTIONS & CRM SYNC\n* Slack: Sends real-time, tier-specific alerts to the Customer Success channel.\n* Pipedream: Triggers downstream webhook workflows for automated next steps and reporting.\n* HubSpot: Writes back updated status, churn_risk, and activity logs to keep the CRM as the single source of truth.",
+"height": 224,
+"width": 496,
+"color": 4
+},
+"type": "n8n-nodes-base.stickyNote",
+"position": [
+272,
+-672
+],
+"typeVersion": 1,
+"id": "de482823-1f07-4c8f-9650-a57d6f8f712f",
+"name": "Sticky Note1"
+},
+{
+"parameters": {
+"content": "## 3. DETERMINISTIC TIER ROUTING\n* Switch Node: Evaluates each contact's MAU Percent against Customer Success thresholds.\n* Paths: Routes accounts into distinct branches (e.g., High/Expansion, Healthy, At-Risk/Low Utilization) to trigger tailored actions.",
+"height": 224,
+"width": 288,
+"color": 2
+},
+"type": "n8n-nodes-base.stickyNote",
+"position": [
+-32,
+-672
+],
+"typeVersion": 1,
+"id": "afe6ad1f-30ab-4fe4-aee3-d7e093520ee9",
+"name": "Sticky Note2"
+},
+{
+"parameters": {
+"content": "## 1. SCHEDULE & DATA INGESTION\n* Trigger: Runs on schedule (9:00 AM – 6:00 PM PST) to check active customer accounts.\n* Fetch: Pulls contact records and MAU Utilization properties from HubSpot.\n* Filter: Excludes records missing MAU data or already processed to prevent duplicate runs.",
+"height": 208,
+"width": 480,
+"color": 5
+},
+"type": "n8n-nodes-base.stickyNote",
+"position": [
+-976,
+-672
+],
+"typeVersion": 1,
+"id": "80240749-c3f1-41ba-b91e-fbece5828e9d",
+"name": "Sticky Note3"
+},
+{
+"parameters": {
+"jsCode": "const loopItems = $('Loop Over Items').all();\n\nreturn $input.all().map((item, idx) => {\n  const raw = item.json.text || "";\n  const match = raw.match(/\{[\s\S]*\}/);\n  const parsed = match ? JSON.parse(match[0]) : { risk_tier: "unknown", next_steps: [] };\n  \n  const source = loopItems[idx]?.json || {};\n  const contactId = source.vid || source.id || source.properties?.hs_object_id?.value;\n\n  return {\n    json: {\n      ...source,\n      contactId: contactId,\n      output: parsed\n    }\n  };\n});"
+},
+"type": "n8n-nodes-base.code",
+"typeVersion": 2,
+"position": [
+-192,
+-208
+],
+"id": "19f1a8d7-24e8-4d52-9460-8e4c35064994",
+"name": "Code in JavaScript"
+},
+{
+"parameters": {
+"jsCode": "const items = $input.all();\nconst total = items.length;\n\nconst breakdown = items.reduce((acc, item) => {\n  const tier = item.json.output?.risk_tier || 'unclassified';\n  acc[tier] = (acc[tier] || 0) + 1;\n  return acc;\n}, {});\n\nreturn [\n  {\n    json: {\n      total_processed: total,\n      tier_breakdown: breakdown,\n      completed_at: new Date().toISOString()\n    }\n  }\n];"
+},
+"type": "n8n-nodes-base.code",
+"typeVersion": 2,
+"position": [
+-176,
+-416
+],
+"id": "37976bdd-4002-497e-bc11-c994548db976",
+"name": "Batch Run Audit"
+},
+{
+"parameters": {
+"amount": 30
+},
+"type": "n8n-nodes-base.wait",
+"typeVersion": 1.1,
+"position": [
+752,
+-96
+],
+"id": "979930fe-5dde-4c99-898e-3771f76040de",
+"name": "Wait",
+"webhookId": "4cb0b066-3f2a-4cdd-871f-48d997308bd5"
+},
+{
+"parameters": {
+"maxItems": 500
+},
+"type": "n8n-nodes-base.limit",
+"typeVersion": 1,
+"position": [
+-624,
+-416
+],
+"id": "df8e7106-bc1f-4058-b74f-33bfb423ef6b",
+"name": "Limit1"
+}
+],
+"pinData": {},
+"connections": {
+"Groq Chat Model": {
+"ai_languageModel": [
+[
+{
+"node": "Basic LLM Chain",
+"type": "ai_languageModel",
+"index": 0
+}
+]
+]
+},
+"Basic LLM Chain": {
+"main": [
+[
+{
+"node": "Code in JavaScript",
+"type": "main",
+"index": 0
+}
+]
+]
+},
+"Switch": {
+"main": [
+[
+{
+"node": "HTTP Request",
+"type": "main",
+"index": 0
+}
+],
+[
+{
+"node": "HTTP Request1",
+"type": "main",
+"index": 0
+}
+],
+[
+{
+"node": "HTTP Request2",
+"type": "main",
+"index": 0
+}
+],
+[]
+]
+},
+"Get many contacts": {
+"main": [
+[
+{
+"node": "Filter",
+"type": "main",
+"index": 0
+}
+]
+]
+},
+"Filter": {
+"main": [
+[
+{
+"node": "Limit1",
+"type": "main",
+"index": 0
+}
+]
+]
+},
+"HTTP Request2": {
+"main": [
+[
+{
+"node": "Wait",
+"type": "main",
+"index": 0
+}
+]
+]
+},
+"Loop Over Items": {
+"main": [
+[
+{
+"node": "Batch Run Audit",
+"type": "main",
+"index": 0
+}
+],
+[
+{
+"node": "Basic LLM Chain",
+"type": "main",
+"index": 0
+}
+]
+]
+},
+"Schedule Trigger": {
+"main": [
+[
+{
+"node": "Get many contacts",
+"type": "main",
+"index": 0
+}
+]
+]
+},
+"Code in JavaScript": {
+"main": [
+[
+{
+"node": "Switch",
+"type": "main",
+"index": 0
+}
+]
+]
+},
+"Wait": {
+"main": [
+[
+{
+"node": "Loop Over Items",
+"type": "main",
+"index": 0
+}
+]
+]
+},
+"HTTP Request1": {
+"main": [
+[
+{
+"node": "HTTP Request2",
+"type": "main",
+"index": 0
+}
+]
+]
+},
+"HTTP Request": {
+"main": [
+[
+{
+"node": "HTTP Request2",
+"type": "main",
+"index": 0
+}
+]
+]
+},
+"Limit1": {
+"main": [
+[
+{
+"node": "Loop Over Items",
+"type": "main",
+"index": 0
+}
+]
+]
+}
+},
+"active": false,
+"settings": {
+"executionOrder": "v1",
+"binaryMode": "separate",
+"availableInMCP": false,
+"timeSavedMode": "fixed",
+"timezone": "America/Los_Angeles",
+"callerPolicy": "workflowsFromSameOwner"
+},
+"versionId": "ec961f42-3248-4196-b533-a2a5e52c067c",
+"meta": {
+"templateCredsSetupCompleted": true,
+"instanceId": "YOUR_N8N_INSTANCE_ID"
+},
+"id": "yiSPxSXDhr0gYBWR",
+"tags": []
 }
