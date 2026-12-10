@@ -1,4 +1,4 @@
-# Automated Customer Health Triage Workflow (n8n + HubSpot + Groq + Pipedream)
+# Automated Customer Health Triage Workflow (n8n + HubSpot + Groq + Slack + Pipedream)
 
 An automated, closed-loop Customer Success workflow built in **n8n** that pulls customer records from **HubSpot**, filters on **MAU % utilization** (`mau_percentage` mapped to `mau_utilization`), evaluates churn propensity using **Groq LLM**, routes alerts to **Slack**, streams structured risk events via `POST` to **Pipedream**, and writes the assigned `risk_tier` directly back into **HubSpot**.
 
